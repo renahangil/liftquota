@@ -1,5 +1,5 @@
 # LiftQuota visual identity
-Direction A · Incremental lift · PP-46 · v0.1, for owner review
+Direction A · Incremental lift · PP-46 · v1.0, approved by Renahan Gil
 
 Two bands share an origin and end at different positions. The offset represents the difference in estimated visits between campaign strategies at the same reach. It is a graphic motif rather than a quantitative result.
 
@@ -19,5 +19,6 @@ Who should your campaign reach?
 
 Compare audience strategies by the extra visits each is estimated to generate at the same reach.
 
-## Review
-The direction is approved. The refined artwork, palette and wordmark are awaiting owner approval. The README banner and Streamlit layout belong to the next design stage.
+## Applications
+
+[GitHub README banner](readme-banner.svg) · [Streamlit design preview with illustrative data](streamlit-preview.svg)
