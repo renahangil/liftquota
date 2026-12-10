@@ -1,0 +1,7 @@
+metalearners==0.13.0
+numpy
+scipy
+scikit-learn
+pandas
+pyarrow
+pytest
