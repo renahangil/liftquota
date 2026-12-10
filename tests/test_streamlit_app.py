@@ -9,5 +9,5 @@ def test_app_renders_brand_and_preview():
     app = AppTest.from_file(str(app_file)).run()
 
     assert not app.exception
-    assert [title.value for title in app.title] == ["LiftQuota"]
+    assert [title.value for title in app.title] == ["Intentional CI failure"]
     assert [heading.value for heading in app.subheader] == ["Interface preview"]
