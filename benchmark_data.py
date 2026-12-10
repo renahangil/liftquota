@@ -11,6 +11,7 @@ import pyarrow.parquet as pq
 
 
 RELEASE = Path(__file__).resolve().parent / "release"
+SUPABASE_CA = RELEASE.parent / "supabase" / "certs" / "prod-ca-2021.crt"
 POLICIES = ("random", "propensity", "uplift")
 ARMS = ("control", "treated")
 QUOTAS = (5, 10, 20)
@@ -37,7 +38,7 @@ def record_key(row):
 
 
 def database_benchmark(dsn, manifest, *, sslmode="verify-full"):
-    tls = {"sslrootcert": "system"} if sslmode == "verify-full" else {}
+    tls = {"sslrootcert": str(SUPABASE_CA)} if sslmode == "verify-full" else {}
     with psycopg.connect(
         dsn, sslmode=sslmode, connect_timeout=4, row_factory=dict_row, **tls,
     ) as connection:
