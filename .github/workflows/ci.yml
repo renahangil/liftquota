@@ -1,0 +1,38 @@
+name: LiftQuota CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  liftquota-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Verify implementation plans are local
+        shell: bash
+        run: |
+          tracked_plans=$(git ls-files -- \
+            ':(icase,glob)docs/**/plan*' \
+            ':(icase,glob)docs/**/*_plan*' \
+            ':(icase,glob)docs/**/*-plan*')
+          if [[ -n "$tracked_plans" ]]; then
+            printf 'Implementation plans must stay local:\n%s\n' "$tracked_plans"
+            exit 1
+          fi
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.13'
+      - name: Install app and test dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Smoke-test the Streamlit entry point
+        run: python -m pytest -q
