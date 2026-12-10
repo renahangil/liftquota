@@ -1,4 +1,4 @@
-"""Build the v0.2 app release from the approved, local Phase 5 report."""
+"""Build the LiftQuota app release from the approved, local Phase 5 report."""
 
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -57,7 +57,7 @@ def build(report_path, output):
     files["criteo-holdout.parquet"].update(source=SOURCE, license=LICENSE, purpose="noncommercial")
     files["synthetic.json"]["origin"] = "Independent hypothetical inputs"
     write_json(output / "manifest.json", {
-        "version": "0.2.0", "schema_version": 1,
+        "version": "0.1.0", "schema_version": 1,
         "benchmark": {"dataset_version": "2.1", "holdout_fold": report["run"]["fold"],
                       "confirmation_sha256": APPROVED_REPORT},
         "runtime": {"python_tested": platform.python_version(),
