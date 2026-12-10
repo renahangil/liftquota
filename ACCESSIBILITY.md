@@ -1,23 +1,23 @@
-# Acessibilidade do LiftQuota
+# LiftQuota accessibility
 
-Na versão atual, o benchmark e o cenário sintético têm controles com rótulos e instruções visíveis. O benchmark oferece tabelas com os valores do gráfico. A navegação por teclado e o foco do seletor de idioma foram verificados na prévia e no app publicado. Os testes com tecnologias assistivas fazem parte do próximo ciclo. [Roteiro de validação online](docs/roteiro-teste-online.md)
+The benchmark and synthetic scenario have labeled controls and visible instructions. The benchmark tables provide the values shown in the chart. Keyboard navigation and visible focus on the language selector were checked in the preview and the published app. Assistive technology testing is planned for the next release. [Online validation walkthrough](docs/roteiro-teste-online.md)
 
-## Prioridades para a próxima versão
+## Priorities for the next release
 
-| Área | Melhoria pretendida | Como verificar |
+| Area | Planned improvement | How to verify |
 | --- | --- | --- |
-| Teclado e foco | Revisar a ordem do foco entre idioma, visualização, cota e campos do simulador. Manter o foco visível após mudanças de estado. | Percorrer as duas visualizações com Tab e Shift+Tab. Alterar o idioma e a cota com o teclado. Conferir que nenhum controle fica encoberto e que o foco permanece em um ponto previsível. |
-| Idioma e nomes acessíveis | Alinhar o idioma anunciado pelo leitor de tela ao idioma selecionado, onde a plataforma permitir. Revisar rótulos, unidades e instruções do benchmark e do simulador em inglês, português brasileiro e espanhol. | Trocar de idioma com o leitor de tela ativo. Conferir a pronúncia, a cota formatada, as unidades do simulador e a preservação das escolhas. Registrar os controles nativos que mantiverem o idioma da plataforma. |
-| Resultados e mensagens | Tornar perceptíveis as mudanças relevantes de cota, resultado e fonte dos dados, especialmente na recuperação pelo Parquet e com custo zero. | Alterar a cota, simular indisponibilidade do banco em prévia e zerar o custo. Conferir se a mensagem pertinente é anunciada ou encontrada na ordem de leitura, sem exigir que a pessoa procure por toda a página. |
-| Tabelas e gráficos | Revisar cabeçalhos, nomes dos grupos, unidades e equivalência entre tabelas e gráfico. Usar rótulos que permitam distinguir controle e tratamento. | Ler uma taxa e uma sobreposição com o leitor de tela usando apenas as tabelas. Conferir numerador, denominador e percentual com o roteiro publicado. |
-| Contraste e ampliação | Medir contraste de texto, controles, foco e elementos necessários do gráfico nos temas claro e escuro. Revisar o layout em telas estreitas e com zoom. | Testar a 200% de zoom e a 320 px CSS de largura. Manter textos e controles legíveis. Quando a tabela exigir rolagem horizontal, confirmar que as colunas continuam acessíveis sem rolar a página inteira na horizontal. |
+| Keyboard and focus | Review focus order across the language, view, quota, and simulator controls. Keep focus visible after state changes. | Navigate both views with Tab and Shift+Tab. Change the language and quota with the keyboard. Check that controls remain unobscured and focus stays in a predictable place. |
+| Language and accessible names | Expose the selected language to screen readers where the platform supports it. Review benchmark and simulator labels, units, and instructions in English, Brazilian Portuguese, and Spanish. | Change languages with a screen reader active. Verify pronunciation, quota formatting, simulator units, and retention of selections. Record built-in controls that retain the platform language. |
+| Results and status messages | Make changes to quota, results, and data source perceptible, especially when the app falls back to Parquet or the total cost is zero. | Change the quota, simulate a database outage in the preview, and set the cost to zero. Check that the relevant message is announced or appears in the reading order near the affected control or result. |
+| Tables and charts | Review headers, group names, units, and consistency between tables and the chart. Use labels that distinguish control and treatment. | Read one visit rate and one overlap value with a screen reader using only the tables. Check the numerator, denominator, and percentage against the published walkthrough. |
+| Contrast and zoom | Measure contrast for text, controls, focus indicators, and essential chart elements in light and dark themes. Review the layout at narrow widths and with zoom. | Test at 200% zoom and at a viewport width of 320 CSS pixels. Check that text and controls remain legible. If a table requires horizontal scrolling, confirm its columns are reachable without scrolling the entire page horizontally. |
 
-## Validação prevista
+## Planned validation
 
-- Rodar os cenários do benchmark e do simulador com teclado e com NVDA no Windows em Firefox e Chrome. Complementar com VoiceOver no Safari quando houver um ambiente disponível.
-- Repetir os testes de idioma, navegação e resultados na prévia do Streamlit Cloud e após a implantação. Registrar navegador, tecnologia assistiva, idioma, cenário, resultado observado e limitações da plataforma.
-- Usar a WCAG 2.2 nível AA como referência para priorizar as correções e registrar a evidência de cada jornada. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- Run the benchmark and simulator scenarios with keyboard-only navigation and with NVDA on Windows in Firefox and Chrome. Add VoiceOver testing in Safari when an environment is available.
+- Repeat language, navigation, and results checks in the Streamlit Cloud preview and after deployment. Record the browser, assistive technology, language, scenario, observed outcome, and platform limitations.
+- Use WCAG 2.2 Level AA to prioritize fixes and document the results of each user journey. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-## Como relatar uma barreira
+## Reporting an accessibility barrier
 
-Informe o idioma, navegador, dispositivo ou tecnologia assistiva, etapa do fluxo e resultado observado. Se a barreira ocorrer no benchmark, inclua a cota. Para o simulador, inclua os valores usados. [Issues do LiftQuota](https://github.com/renahangil/liftquota/issues)
+Include the language, browser, device or assistive technology, the step where the issue occurred, and what you observed. For the benchmark, include the selected quota. For the simulator, include the inputs you used. [LiftQuota issues](https://github.com/renahangil/liftquota/issues)
