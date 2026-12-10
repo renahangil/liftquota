@@ -20,7 +20,7 @@ def write_json(path, value):
     path.write_bytes((json.dumps(value, indent=2) + "\n").encode("utf-8"))
 
 
-def build(report_path, output):
+def build(report_path, output, release_version):
     raw = report_path.read_bytes()
     if sha256(raw).hexdigest() != APPROVED_REPORT:
         raise ValueError("The report hash differs from the approved Phase 5 report.")
@@ -57,7 +57,7 @@ def build(report_path, output):
     files["criteo-holdout.parquet"].update(source=SOURCE, license=LICENSE, purpose="noncommercial")
     files["synthetic.json"]["origin"] = "Independent hypothetical inputs"
     write_json(output / "manifest.json", {
-        "version": "0.1.0", "schema_version": 1,
+        "version": release_version, "schema_version": 1,
         "benchmark": {"dataset_version": "2.1", "holdout_fold": report["run"]["fold"],
                       "confirmation_sha256": APPROVED_REPORT},
         "runtime": {"python_tested": platform.python_version(),
@@ -70,5 +70,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--version", default="0.2.0")
     args = parser.parse_args()
-    build(args.report, args.output)
+    build(args.report, args.output, args.version)
