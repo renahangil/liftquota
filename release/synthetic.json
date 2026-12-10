@@ -1,0 +1,7 @@
+{
+  "eligible": 10000,
+  "quota": 10,
+  "cost": 0.5,
+  "incremental_rate_percent": 5.0,
+  "visit_value": 15.0
+}
