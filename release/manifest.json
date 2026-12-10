@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0",
+  "schema_version": 1,
+  "benchmark": {
+    "dataset_version": "2.1",
+    "holdout_fold": 5,
+    "confirmation_sha256": "46d3fb6622f790084c656f2df281e063d4973e0f336ebc031d756c9ff1156f1e"
+  },
+  "runtime": {
+    "python_tested": "3.13.18",
+    "streamlit": "1.66.1",
+    "plotly": "7.1.0",
+    "pyarrow": "26.0.1"
+  },
+  "files": {
+    "criteo-holdout.parquet": {
+      "bytes": 3121,
+      "sha256": "c10e2f7efa9b0fae5fa32e67d0d234b8011e1077c3682d06b06e14dff5861ec5",
+      "source": "https://ailab.criteo.com/criteo-uplift-prediction-dataset/",
+      "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "purpose": "noncommercial"
+    },
+    "synthetic.json": {
+      "bytes": 112,
+      "sha256": "78ac3e256ebcef46d2b27a0a806f8093190b89c67354ed0b7d3dff6bced9159b",
+      "origin": "Independent hypothetical inputs"
+    }
+  }
+}
