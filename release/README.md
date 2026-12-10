@@ -1,4 +1,4 @@
-# LiftQuota v0.2 app release
+# LiftQuota 0.2.0 app release
 
 `criteo-holdout.parquet` contains descriptive aggregate counts from fold 5 of the corrected Criteo Uplift Modeling Dataset v2.1, published by Criteo AI Lab. LiftQuota aggregated the holdout by assignment arm, policy and fixed reach quota, and counted shared rows for policy pairs. The aggregate is distributed for noncommercial use under CC BY-NC-SA 4.0. Cite Diemert, Betlei, Renaudin and Amini, *A Large Scale Benchmark for Uplift Modeling*, AdKDD & TargetAd, 2018. [Dataset and citation](https://ailab.criteo.com/criteo-uplift-prediction-dataset/) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
