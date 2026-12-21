@@ -54,3 +54,9 @@ python -m scripts.confirm_policies --parquet PARQUET --split SPLIT --candidates 
 ```
 
 The runner validates the approval and checks the development report before opening the reserved Parquet. The opening record and final report contain the same approval, experiment, candidate, split and model provenance. Use a new output directory for every run. Historical outputs remain readable, including reports whose approval field is text. Preserve the owner registry and approval evidence with the run records.
+
+## Model environment
+
+The development report captures the installed Python and package versions, including `joblib` and `threadpoolctl`. Freezing independently captures the refit environment, requires an exact match before loading development data, and writes the observed versions into the candidate manifest. Confirmation checks both records against its own environment before opening the reserved Parquet or deserializing models.
+
+For a new run based on artifacts predating serialization metadata, generate a development report with the updated code, freeze the candidates in the same environment and obtain approval for the new manifest. The historical reports and published aggregates remain available for audit.

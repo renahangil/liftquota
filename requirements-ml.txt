@@ -6,4 +6,6 @@ scikit-learn==1.6.1
 pandas
 pyarrow
 psutil
+joblib
+threadpoolctl
 pytest

@@ -2,9 +2,7 @@
 
 import argparse
 import json
-import platform
 from datetime import datetime
-from importlib.metadata import version
 from io import BytesIO
 from itertools import combinations
 from pathlib import Path
@@ -20,6 +18,7 @@ from threadpoolctl import threadpool_limits
 
 from scripts import develop_policies as development
 from scripts.confirmation_approval import file_digest, validate_approval
+from scripts.model_environment import capture_environment, reconcile_environment
 from scripts.validate_criteo import BATCH_SIZE, FEATURES, FINAL_TEST, RULE, feature_keys, mix, partitions, sha256
 
 
@@ -171,9 +170,9 @@ def confirm(source, split_path, candidates_path, experiment_path, approval_path,
             or candidates["tie_break"]["seed"] != development.TIE_SEED
             or candidates["policies"]["random"]["seed"] != development.RANDOM_POLICY_SEED):
         raise ValueError("Candidate or split configuration differs from the confirmation contract")
-    packages = {name: version(name) for name in candidates["packages"]}
-    if packages != candidates["packages"] or platform.python_version() != candidates["python"]:
-        raise ValueError("Runtime versions differ from the frozen candidate environment")
+    environment = capture_environment()
+    reconcile_environment(experiment, environment, "development report")
+    reconcile_environment(candidates, environment, "frozen candidate manifest")
     if sha256(source) != split["parquet_sha256"] or sha256(membership) != split["membership_sha256"]:
         raise ValueError("Parquet or membership SHA-256 differs from the frozen split")
     parquet = pq.ParquetFile(source)
@@ -205,8 +204,7 @@ def confirm(source, split_path, candidates_path, experiment_path, approval_path,
         "membership_sha256": split["membership_sha256"],
         "model_sha256": {name: candidates["policies"][name]["sha256"] for name in ("propensity", "uplift")},
         "confirmation_code_sha256": sha256(Path(__file__)),
-        "python": platform.python_version(),
-        "packages": {**packages, "joblib": version("joblib"), "threadpoolctl": version("threadpoolctl")},
+        **environment,
         "ram_available_at_open_bytes": psutil.virtual_memory().available,
         "scope": specification["reporting_scope"],
     }

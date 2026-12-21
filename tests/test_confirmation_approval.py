@@ -10,6 +10,7 @@ import pytest
 
 from scripts import confirm_policies as confirmation, develop_policies as development
 from scripts.freeze_policy_candidates import freeze_candidates
+from scripts.model_environment import capture_environment
 from scripts.validate_criteo import FEATURES, FINAL_TEST, freeze, sha256
 
 
@@ -43,8 +44,7 @@ def frozen_run(tmp_path_factory):
     experiment = write_json(root / "experiment.json", {
         "methodology": "ML-E2E-001-V1.5", "split_manifest_sha256": sha256(split),
         "code_sha256": sha256(Path(development.__file__)), "sample_divisor": 1,
-        "development_rows": len(sample[0]), "python": confirmation.platform.python_version(),
-        "packages": {"scikit-learn": confirmation.version("scikit-learn")},
+        "development_rows": len(sample[0]), **capture_environment(),
     })
     candidate_dir = root / "candidates"
     freeze_candidates(source, split, experiment, candidate_dir)
@@ -149,3 +149,59 @@ def test_t11_preserves_existing_result_directory(tmp_path, frozen_run):
     with pytest.raises(FileExistsError):
         confirmation.confirm(*frozen_run, approval, registry, output)
     assert result.read_bytes() == original
+
+
+@pytest.mark.parametrize(("field", "package"), [
+    ("python", None), ("packages", "scikit-learn"), ("packages", "joblib"),
+    ("packages", "threadpoolctl"),
+])
+def test_freezing_rejects_environment_drift_before_loading_data(tmp_path, frozen_run, monkeypatch, field, package):
+    source, split, _, experiment = frozen_run
+    report = json.loads(experiment.read_bytes())
+    if package is None:
+        report[field] = "0.0.0"
+    else:
+        report[field][package] = "0.0.0"
+    altered = write_json(tmp_path / "development.json", report)
+    output = tmp_path / "candidates"
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Environment drift reached data loading or refitting")
+
+    monkeypatch.setattr(development, "load_development", forbidden)
+    with pytest.raises(ValueError, match=package or field):
+        freeze_candidates(source, split, altered, output)
+    assert not output.exists()
+
+
+def test_frozen_environment_matches_the_runtime(tmp_path, frozen_run):
+    _, _, candidate, _ = frozen_run
+    manifest = json.loads(candidate.read_bytes())
+    runtime = capture_environment()
+    assert {name: manifest[name] for name in runtime} == runtime
+    assert {"joblib", "threadpoolctl"} <= manifest["packages"].keys()
+
+    approval, registry = approval_record(tmp_path, frozen_run)
+    output = tmp_path / "result"
+    confirmation.confirm(*frozen_run, approval, registry, output)
+    run = json.loads((output / "fold-opening.json").read_bytes())
+    assert {name: run[name] for name in runtime} == runtime
+
+
+def test_confirmation_rejects_candidates_without_serialization_versions(tmp_path, frozen_run, monkeypatch):
+    source, split, candidate, experiment = frozen_run
+    manifest = json.loads(candidate.read_bytes())
+    del manifest["packages"]["joblib"]
+    incomplete = write_json(tmp_path / "incomplete.json", manifest)
+    altered_run = source, split, incomplete, experiment
+    approval, registry = approval_record(tmp_path, altered_run)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Incomplete runtime metadata reached Parquet or model loading")
+
+    monkeypatch.setattr(confirmation.pq, "ParquetFile", forbidden)
+    monkeypatch.setattr(confirmation.joblib, "load", forbidden)
+    output = tmp_path / "result"
+    with pytest.raises(ValueError, match="frozen candidate manifest: joblib"):
+        confirmation.confirm(*altered_run, approval, registry, output)
+    assert not output.exists()

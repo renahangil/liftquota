@@ -12,6 +12,7 @@ from threadpoolctl import threadpool_limits
 
 from scripts import develop_policies as development
 from scripts.confirmation_approval import file_digest
+from scripts.model_environment import capture_environment, reconcile_environment
 from scripts.validate_criteo import FEATURES, sha256
 
 
@@ -25,6 +26,8 @@ def freeze_candidates(parquet, split, experiment, output):
         raise ValueError("Development code differs from the development report")
     if output.exists():
         raise FileExistsError(output)
+    environment = capture_environment()
+    reconcile_environment(report, environment, "development report")
 
     x, y, arm, _, _ = development.load_development(parquet, split, report["sample_divisor"])
     if len(x) != report["development_rows"]:
@@ -55,7 +58,7 @@ def freeze_candidates(parquet, split, experiment, output):
                 "experiment_sha256": experiment_sha256,
                 "split_manifest_sha256": sha256(split),
                 "freeze_code_sha256": sha256(Path(__file__)),
-                "python": report["python"], "packages": report["packages"],
+                **environment,
                 "training": {"rows": len(x), "treated_rows": int(treated.sum()), "folds": list(range(5)),
                              "sample_divisor": report["sample_divisor"], "sample_seed": development.SEED},
                 "features": FEATURES, "outcome": "visit", "positive_class": 1, "calibrator": "raw",
