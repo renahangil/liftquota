@@ -1,0 +1,9 @@
+metalearners==0.13.0
+polars[rtcompat]==2.2.0
+numpy
+scipy
+scikit-learn==1.6.1
+pandas
+pyarrow
+psutil
+pytest

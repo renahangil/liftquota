@@ -16,4 +16,4 @@ Install the app dependencies with `python -m pip install -r requirements.txt` an
 
 The packaged Parquet contains aggregate counts from the corrected Criteo Uplift Modeling Dataset v2.1 by Criteo AI Lab, distributed for noncommercial use. The dataset is credited to Diemert, Betlei, Renaudin and Amini (2018). [Dataset and attribution](https://ailab.criteo.com/criteo-uplift-prediction-dataset/) · [Data license (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
-[Initial experiment contract](docs/experiment-contract.md) · [Release data and attribution](release/README.md) · [Code license (GPL-3.0-only)](LICENSE)
+[Initial experiment contract](docs/experiment-contract.md) · [Release data and attribution](release/README.md) · [Offline data ingestion](docs/ingestion.md) · [Code license (GPL-3.0-only)](LICENSE)
