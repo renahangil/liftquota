@@ -5,7 +5,7 @@ import json
 
 from psycopg import sql
 
-from benchmark_data import BENCHMARK_FILE, packaged_benchmark, release_manifest
+from benchmark_data import BENCHMARK_FILE, benchmark_version, packaged_benchmark, release_manifest
 
 
 def load_sql(manifest, records):
@@ -37,7 +37,7 @@ WHERE (benchmark_aggregates.rows, benchmark_aggregates.visits)
       IS DISTINCT FROM (excluded.rows, excluded.visits);
 COMMIT;
 """).format(
-        version=sql.Literal(manifest["version"]),
+        version=sql.Literal(benchmark_version(manifest)),
         digest=sql.Literal(manifest["files"][BENCHMARK_FILE]["sha256"]),
         records=sql.Literal(json.dumps(records, separators=(",", ":"))),
     ).as_string()

@@ -20,9 +20,11 @@ def test_pooler_connection_verifies_hostname_with_supabase_ca(monkeypatch):
 def test_database_is_only_used_when_complete_and_equal_to_the_release(monkeypatch, scenario):
     packaged = benchmark_data.packaged_benchmark(benchmark_data.release_manifest())
 
-    def query(dsn, manifest):
+    def query(dsn, manifest, *, sslmode):
         assert dsn == "example-dsn"
-        assert manifest["version"] == "0.2.0"
+        assert sslmode == "verify-full"
+        assert manifest["version"] == "0.2.1"
+        assert benchmark_data.benchmark_version(manifest) == "0.2.0"
         if scenario == "unavailable":
             raise psycopg.OperationalError("test database unavailable")
         if scenario == "empty":
