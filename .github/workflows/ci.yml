@@ -47,8 +47,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install app and test dependencies
-        run: python -m pip install -r requirements.txt pytest
-      - name: Run unit, Streamlit, and PostgreSQL integration tests
+        run: python -m pip install -r requirements.txt -r requirements-ml.txt duckdb-cli==1.5.6
+      - name: Run ingestion, policy, Streamlit, and PostgreSQL tests
         env:
           LIFTQUOTA_POSTGRES_TEST_PORT: ${{ job.services.postgres.ports[5432] }}
         run: python -m pytest -q
