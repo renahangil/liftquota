@@ -18,3 +18,39 @@ For a native CLI on the path, omit `--docker-image`. Each successful invocation 
 - Numeric features must be finite and present. Treatment, visit, conversion and exposure must each be 0 or 1. The export retains equal typed rows and records the number of groups and rows beyond the first in each group. Equality across the released columns cannot establish repeated users. Conversions without a visit and exposures in the control arm are available for review through the arm counts.
 
 The GitHub check uses synthetic CSVs with both treatment arms, valid duplicate rows, and deliberately invalid rows. It installs the pinned DuckDB CLI and the dependencies from `requirements-ml.txt` to run the ingestion and policy tests. The app uses `requirements.txt`.
+
+## Human approval for confirmation
+
+Freeze the candidates with `python -m scripts.freeze_policy_candidates PARQUET SPLIT EXPERIMENT OUTPUT`.
+The experiment ID is `sha256:` followed by the SHA-256 of the exact development report bytes. Review the frozen candidate manifest and record a fresh decision before each newly approved experiment or candidate revision.
+
+The approval record uses schema `1.0`. The values below illustrate the format.
+
+```json
+{
+  "schema_version": "1.0",
+  "experiment_id": "sha256:<development-report-sha256>",
+  "candidate_manifest_sha256": "<frozen-manifest-sha256>",
+  "decision": "approved",
+  "reviewer": "<authorized-reviewer-account-id>",
+  "approved_at": "2025-01-01T12:00:00Z",
+  "decision_reference": "<link-to-the-owner's-explicit-decision>"
+}
+```
+
+Give the runner read access to an approval registry maintained independently by the project owner. Keep the registry outside the experiment inputs and give write access only to the owner or authorized custodians. Configure the registry path in the trusted runner configuration. The owner checks the reviewer identity, the decision reference and the two approved digests before entering the exact approval record hash. A writable copy supplied with the candidates provides no authorization.
+
+```json
+{
+  "schema_version": "1.0",
+  "approvals": {
+    "<approval-record-sha256>": "<authorized-reviewer-account-id>"
+  }
+}
+```
+
+```text
+python -m scripts.confirm_policies --parquet PARQUET --split SPLIT --candidates CANDIDATES --experiment EXPERIMENT --approval APPROVAL --approval-registry TRUSTED_REGISTRY --output NEW_DIRECTORY
+```
+
+The runner validates the approval and checks the development report before opening the reserved Parquet. The opening record and final report contain the same approval, experiment, candidate, split and model provenance. Use a new output directory for every run. Historical outputs remain readable, including reports whose approval field is text. Preserve the owner registry and approval evidence with the run records.

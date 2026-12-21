@@ -4,8 +4,8 @@ import argparse
 import json
 import platform
 from datetime import datetime
-from hashlib import sha256 as digest
 from importlib.metadata import version
+from io import BytesIO
 from itertools import combinations
 from pathlib import Path
 from time import perf_counter
@@ -19,12 +19,13 @@ import pyarrow.parquet as pq
 from threadpoolctl import threadpool_limits
 
 from scripts import develop_policies as development
+from scripts.confirmation_approval import file_digest, validate_approval
 from scripts.validate_criteo import BATCH_SIZE, FEATURES, FINAL_TEST, RULE, feature_keys, mix, partitions, sha256
 
 
 def verified_json(path, expected):
     content = path.read_bytes()
-    if digest(content).hexdigest() != expected:
+    if file_digest(content) != expected:
         raise ValueError(f"Unexpected SHA-256 for {path.name}")
     return json.loads(content)
 
@@ -142,11 +143,22 @@ def expected_final_arms(ingestion, split):
     }
 
 
-def confirm(source, split_path, candidates_path, approved_hash, output):
+def confirm(source, split_path, candidates_path, experiment_path, approval_path, registry_path, output):
     started = perf_counter()
     if output.exists():
         raise FileExistsError(output)
-    candidates = verified_json(candidates_path, approved_hash)
+    candidate_bytes = candidates_path.read_bytes()
+    candidate_sha256 = file_digest(candidate_bytes)
+    candidates = json.loads(candidate_bytes)
+    experiment_sha256 = candidates["experiment_sha256"]
+    experiment_id = f"sha256:{experiment_sha256}"
+    if candidates.get("experiment_id", experiment_id) != experiment_id:
+        raise ValueError("Candidate experiment ID differs from the frozen experiment digest")
+    approval = validate_approval(approval_path, registry_path, candidate_sha256, experiment_id)
+    experiment = verified_json(experiment_path, experiment_sha256)
+    if (experiment["split_manifest_sha256"] != candidates["split_manifest_sha256"]
+            or experiment["methodology"] != candidates["methodology"]):
+        raise ValueError("Development report differs from the frozen experiment contract")
     split = verified_json(split_path, candidates["split_manifest_sha256"])
     ingestion = verified_json(source.with_name("manifest.json"), split["ingestion_manifest_sha256"])
     membership = split_path.with_name(split["membership_file"])
@@ -167,23 +179,26 @@ def confirm(source, split_path, candidates_path, approved_hash, output):
     parquet = pq.ParquetFile(source)
     if parquet.metadata.num_rows != split["total_rows"] or membership.stat().st_size != split["total_rows"]:
         raise ValueError("Parquet and membership sizes differ from the frozen split")
-    model_paths = []
+    models = []
     for name in ("propensity", "uplift"):
         artifact = candidates["policies"][name]
         model_path = candidates_path.with_name(artifact["artifact"])
-        if sha256(model_path) != artifact["sha256"]:
+        model_bytes = model_path.read_bytes()
+        if file_digest(model_bytes) != artifact["sha256"]:
             raise ValueError(f"Unexpected SHA-256 for {model_path.name}")
-        model_paths.append(model_path)
-    propensity, uplift = (joblib.load(path) for path in model_paths)
+        models.append(model_bytes)
+    propensity, uplift = (joblib.load(BytesIO(content)) for content in models)
     if not np.array_equal(propensity.classes_, [0, 1]):
         raise ValueError("Logistic model class order differs from the contract")
 
     provenance = {
         "opened_at": datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(),
-        "approval": "Renahan Gil, Phase 4 gate, 2026-12-10",
+        "approval": approval,
+        "experiment_id": experiment_id,
+        "experiment_sha256": experiment_sha256,
         "fold": FINAL_TEST,
         "methodology": candidates["methodology"],
-        "candidate_manifest_sha256": approved_hash,
+        "candidate_manifest_sha256": candidate_sha256,
         "split_manifest_sha256": candidates["split_manifest_sha256"],
         "parquet_sha256": split["parquet_sha256"],
         "ingestion_manifest_sha256": split["ingestion_manifest_sha256"],
@@ -215,10 +230,13 @@ def main():
     parser.add_argument("--parquet", type=Path, required=True)
     parser.add_argument("--split", type=Path, required=True)
     parser.add_argument("--candidates", type=Path, required=True)
-    parser.add_argument("--approved-manifest-sha256", required=True)
+    parser.add_argument("--experiment", type=Path, required=True, help="Frozen development report")
+    parser.add_argument("--approval", type=Path, required=True, help="Human approval record")
+    parser.add_argument("--approval-registry", type=Path, required=True, help="Owner-managed trusted registry")
     parser.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
-    confirm(arguments.parquet, arguments.split, arguments.candidates, arguments.approved_manifest_sha256, arguments.output)
+    confirm(arguments.parquet, arguments.split, arguments.candidates, arguments.experiment,
+            arguments.approval, arguments.approval_registry, arguments.output)
 
 
 if __name__ == "__main__":
