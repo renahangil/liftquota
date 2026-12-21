@@ -22,6 +22,10 @@ def release_manifest():
     return json.loads((RELEASE / "manifest.json").read_bytes())
 
 
+def benchmark_version(manifest):
+    return manifest.get("benchmark_version", manifest["version"])
+
+
 def release_data(filename, manifest):
     payload = (RELEASE / filename).read_bytes()
     if sha256(payload).hexdigest() != manifest["files"][filename]["sha256"]:
@@ -49,17 +53,17 @@ def database_benchmark(dsn, manifest, *, sslmode="verify-full"):
             FROM liftquota.benchmark_aggregates
             WHERE release_version = %s AND parquet_sha256 = %s
             """,
-            (manifest["version"], manifest["files"][BENCHMARK_FILE]["sha256"]),
+            (benchmark_version(manifest), manifest["files"][BENCHMARK_FILE]["sha256"]),
         ).fetchall()
 
 
-def load_benchmark(dsn):
+def load_benchmark(dsn, *, sslmode="verify-full"):
     manifest = release_manifest()
     packaged = packaged_benchmark(manifest)
     if not dsn:
         return packaged, "packaged"
     try:
-        records = database_benchmark(dsn, manifest)
+        records = database_benchmark(dsn, manifest, sslmode=sslmode)
         if sorted(records, key=record_key) == sorted(packaged, key=record_key):
             return records, "database"
     except (psycopg.Error, ValueError):
