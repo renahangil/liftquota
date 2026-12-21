@@ -72,7 +72,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--version", default="0.2.1")
+    parser.add_argument("--version", default="0.3.0")
     parser.add_argument("--benchmark-version", default="0.2.0",
                         help="Version of the approved benchmark being packaged (default: 0.2.0).")
     args = parser.parse_args()

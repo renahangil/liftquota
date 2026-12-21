@@ -23,7 +23,7 @@ def test_database_is_only_used_when_complete_and_equal_to_the_release(monkeypatc
     def query(dsn, manifest, *, sslmode):
         assert dsn == "example-dsn"
         assert sslmode == "verify-full"
-        assert manifest["version"] == "0.2.1"
+        assert manifest["version"] == "0.3.0"
         assert benchmark_data.benchmark_version(manifest) == "0.2.0"
         if scenario == "unavailable":
             raise psycopg.OperationalError("test database unavailable")
