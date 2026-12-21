@@ -11,11 +11,14 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from threadpoolctl import threadpool_limits
 
 from scripts import develop_policies as development
+from scripts.confirmation_approval import file_digest
 from scripts.validate_criteo import FEATURES, sha256
 
 
 def freeze_candidates(parquet, split, experiment, output):
-    report = json.loads(experiment.read_text(encoding="utf-8"))
+    experiment_bytes = experiment.read_bytes()
+    report = json.loads(experiment_bytes)
+    experiment_sha256 = file_digest(experiment_bytes)
     if report["split_manifest_sha256"] != sha256(split):
         raise ValueError("Split manifest differs from the development report")
     if report["code_sha256"] != sha256(Path(development.__file__)):
@@ -48,7 +51,8 @@ def freeze_candidates(parquet, split, experiment, output):
             specification = {
                 "status": "WAITING HUMAN VALIDATION",
                 "methodology": report["methodology"],
-                "experiment_sha256": sha256(experiment),
+                "experiment_id": f"sha256:{experiment_sha256}",
+                "experiment_sha256": experiment_sha256,
                 "split_manifest_sha256": sha256(split),
                 "freeze_code_sha256": sha256(Path(__file__)),
                 "python": report["python"], "packages": report["packages"],
