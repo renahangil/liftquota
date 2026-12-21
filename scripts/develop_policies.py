@@ -2,8 +2,6 @@
 
 import argparse
 import json
-import platform
-from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
 
@@ -21,6 +19,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
+from scripts.model_environment import capture_environment
 from scripts.validate_criteo import BATCH_SIZE, FEATURES, FINAL_TEST, RULE, feature_keys, mix, partitions, sha256
 
 
@@ -231,6 +230,7 @@ def main():
     args = parser.parse_args()
     if args.sample_divisor < 1:
         parser.error("--sample-divisor must be positive")
+    environment = capture_environment()
     started = perf_counter()
     available = psutil.virtual_memory().available
     with threadpool_limits(limits=2):
@@ -241,8 +241,7 @@ def main():
     report = {
         "methodology": "ML-E2E-001-V1.5", "seed": SEED,
         "split_manifest_sha256": sha256(args.split_manifest), "code_sha256": sha256(Path(__file__)),
-        "python": platform.python_version(),
-        "packages": {name: version(name) for name in ("metalearners", "polars", "numpy", "scipy", "scikit-learn", "pyarrow", "psutil")},
+        **environment,
         "sample_divisor": args.sample_divisor, "development_rows": len(sample[0]),
         "seconds": round(perf_counter() - started, 3), "available_bytes_at_start": available,
         "process_memory_at_end_bytes": psutil.Process().memory_info().rss,
